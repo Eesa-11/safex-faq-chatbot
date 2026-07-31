@@ -1,0 +1,97 @@
+<!--
+  SafeX Solutions FAQ chat widget.
+
+  Drop this snippet (or its <style>/<div>/<script>) into the site's HTML,
+  right before </body>. Update API_URL to point at your deployed Flask
+  backend once it's live.
+-->
+<style>
+  #safex-chat-bubble {
+    position: fixed; bottom: 24px; right: 24px;
+    width: 56px; height: 56px; border-radius: 50%;
+    background: #0f4c81; color: #fff; display: flex;
+    align-items: center; justify-content: center;
+    font-size: 26px; cursor: pointer; box-shadow: 0 4px 14px rgba(0,0,0,.25);
+    z-index: 9999;
+  }
+  #safex-chat-window {
+    position: fixed; bottom: 92px; right: 24px;
+    width: 320px; max-height: 440px; background: #fff;
+    border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,.2);
+    display: none; flex-direction: column; overflow: hidden;
+    font-family: system-ui, sans-serif; z-index: 9999;
+  }
+  #safex-chat-header {
+    background: #0f4c81; color: #fff; padding: 12px 16px; font-weight: 600;
+  }
+  #safex-chat-messages {
+    flex: 1; padding: 12px; overflow-y: auto; font-size: 14px; line-height: 1.4;
+  }
+  .safex-msg { margin-bottom: 10px; max-width: 85%; }
+  .safex-msg.user { margin-left: auto; background: #0f4c81; color: #fff; padding: 8px 10px; border-radius: 10px 10px 0 10px; }
+  .safex-msg.bot { background: #f0f2f5; padding: 8px 10px; border-radius: 10px 10px 10px 0; }
+  #safex-chat-inputRow { display: flex; border-top: 1px solid #e5e5e5; }
+  #safex-chat-input { flex: 1; border: none; padding: 10px; font-size: 14px; outline: none; }
+  #safex-chat-send { background: #0f4c81; color: #fff; border: none; padding: 0 16px; cursor: pointer; }
+</style>
+
+<div id="safex-chat-bubble">💬</div>
+<div id="safex-chat-window">
+  <div id="safex-chat-header">SafeX Solutions — Ask us anything</div>
+  <div id="safex-chat-messages"></div>
+  <div id="safex-chat-inputRow">
+    <input id="safex-chat-input" type="text" placeholder="Type your question..." />
+    <button id="safex-chat-send">Send</button>
+  </div>
+</div>
+
+<script>
+  const API_URL = "http://localhost:5000/chat"; // <-- replace with your deployed backend URL
+
+  const bubble = document.getElementById("safex-chat-bubble");
+  const win = document.getElementById("safex-chat-window");
+  const messages = document.getElementById("safex-chat-messages");
+  const input = document.getElementById("safex-chat-input");
+  const sendBtn = document.getElementById("safex-chat-send");
+
+  bubble.onclick = () => {
+    win.style.display = win.style.display === "flex" ? "none" : "flex";
+    if (win.style.display === "flex" && messages.children.length === 0) {
+      addMessage("bot", "Hi! Ask me anything about SafeX Solutions' services, or how to get in touch.");
+    }
+  };
+
+  function addMessage(role, text) {
+    const el = document.createElement("div");
+    el.className = "safex-msg " + role;
+    el.textContent = text;
+    messages.appendChild(el);
+    messages.scrollTop = messages.scrollHeight;
+  }
+
+  async function sendMessage() {
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage("user", text);
+    input.value = "";
+    addMessage("bot", "...");
+
+    try {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ message: text }),
+      });
+      const data = await res.json();
+      messages.lastChild.textContent = data.answer;
+    } catch (err) {
+      messages.lastChild.textContent =
+        "Sorry, I couldn't connect right now. Email contact@safexsolutions.com instead.";
+    }
+  }
+
+  sendBtn.onclick = sendMessage;
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") sendMessage();
+  });
+</script>

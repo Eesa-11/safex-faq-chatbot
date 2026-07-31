@@ -1,0 +1,20 @@
+# --- this repo is the FAQ chatbot only ---
+# The Week 2 email assistant is a separate repo; keep it out of this one.
+email_assistant/
+
+# personal / non-code
+HOW_IT_WORKS.txt
+linkedin_post.txt
+linkedin_post_joining.txt
+SafeX-AI-Chatbot.zip
+
+# python / env
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+.env
+.ipynb_checkpoints/
+.DS_Store
+.claude/
